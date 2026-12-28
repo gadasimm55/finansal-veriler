@@ -6,11 +6,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const port = Number(process.env.PORT) || 3000;
 const ZIRAAT_URL = 'https://www.ziraatbank.com.tr/tr/fiyatlar-ve-oranlar';
-const VAKIF_PAGE_URL = 'https://www.vakifbank.com.tr/tr/gunluk-finans';
-const VAKIF_TOKEN_URL = 'https://www.vakifbank.com.tr/plugins/getToken';
-const VAKIF_API_URL = 'https://inbound.apigateway.vakifbank.com.tr:8443/preciousMetalPrices';
 const USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const SOURCE_INTERVAL_MS = 60_000;
+const SOURCE_INTERVAL_MS = 10 * 60_000;
 const historyPath = resolve(root, 'data', 'daily-stats.json');
 const history = { version: 1, days: {} };
 
@@ -19,12 +16,10 @@ const state = {
   checkedAt: null,
   sources: {
     ziraat: { ok: false, stale: true, lastUpdated: null, rows: [] },
-    vakifbank: { ok: false, stale: true, lastUpdated: null, rows: [] },
   },
 };
 
 let refreshPromise = null;
-let lastManualRefreshAt = 0;
 
 function istanbulDate(value = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -37,7 +32,14 @@ function istanbulDate(value = new Date()) {
 async function loadHistory() {
   try {
     const saved = JSON.parse(await readFile(historyPath, 'utf8'));
-    if (saved?.version === 1 && saved.days && typeof saved.days === 'object') history.days = saved.days;
+    if (saved?.version === 1 && saved.days && typeof saved.days === 'object') {
+      history.days = Object.fromEntries(Object.entries(saved.days).flatMap(([date, records]) => {
+        const ziraatRecords = Object.fromEntries(
+          Object.entries(records || {}).filter(([, record]) => record?.source === 'ziraat'),
+        );
+        return Object.keys(ziraatRecords).length ? [[date, ziraatRecords]] : [];
+      }));
+    }
   } catch (error) {
     if (error?.code !== 'ENOENT') console.error('Günlük fiyat geçmişi okunamadı:', error.message);
   }
@@ -86,56 +88,6 @@ async function fetchZiraat() {
     const row = rows.find((cells) => cells[0].toUpperCase().replace(/\*/g, '').trim() === code);
     return { code: row[0], purity: row[1], buy: row[2], sell: row[3] };
   });
-}
-
-function cookiesFrom(headers) {
-  const setCookies = typeof headers.getSetCookie === 'function' ? headers.getSetCookie() : [headers.get('set-cookie')].filter(Boolean);
-  return setCookies.flatMap((line) => line.split(/,(?=\s*[^;,=\s]+=[^;,]+)/))
-    .map((line) => line.split(';', 1)[0].trim()).filter(Boolean).join('; ');
-}
-
-async function fetchVakifbank() {
-  const page = await fetch(VAKIF_PAGE_URL, {
-    headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
-    signal: AbortSignal.timeout(18_000),
-  });
-  if (!page.ok) throw new Error(`VakıfBank sayfası HTTP ${page.status}`);
-  const cookie = cookiesFrom(page.headers);
-
-  const tokenResponse = await fetch(VAKIF_TOKEN_URL, {
-    method: 'POST',
-    headers: {
-      'User-Agent': USER_AGENT, Accept: 'application/json', 'Content-Type': 'application/json',
-      'X-INTERNAL-REQ': '1', scope: 'public', Origin: 'https://www.vakifbank.com.tr',
-      Referer: VAKIF_PAGE_URL, ...(cookie ? { Cookie: cookie } : {}),
-    },
-    body: '{}', signal: AbortSignal.timeout(18_000),
-  });
-  if (!tokenResponse.ok) throw new Error(`VakıfBank token isteği HTTP ${tokenResponse.status}`);
-  const tokenBody = await tokenResponse.json();
-  if (!tokenBody?.success || !tokenBody?.token) throw new Error('VakıfBank public token alınamadı');
-
-  const apiResponse = await fetch(VAKIF_API_URL, {
-    method: 'POST',
-    headers: {
-      'User-Agent': USER_AGENT, Accept: 'application/json', 'Content-Type': 'application/json',
-      Authorization: `Bearer ${tokenBody.token}`, scope: 'public', Origin: 'https://www.vakifbank.com.tr',
-      Referer: VAKIF_PAGE_URL,
-    },
-    body: JSON.stringify({ PriceDate: `${istanbulDate()}T00:00:00+03:00` }),
-    signal: AbortSignal.timeout(18_000),
-  });
-  if (!apiResponse.ok) throw new Error(`VakıfBank fiyat API’si HTTP ${apiResponse.status}`);
-  const result = await apiResponse.json();
-  const prices = result?.Data?.Prices;
-  if (!Array.isArray(prices) || prices.length === 0) throw new Error('VakıfBank fiyat listesi boş');
-  return prices.map((item) => ({
-    name: item.Name,
-    // VakıfBank's public template labels SaleRate as alış and PurchaseRate as satış.
-    buy: item.SaleRate,
-    sell: item.PurchaseRate,
-    purity: item.PurityDegree,
-  }));
 }
 
 async function refreshSource(key, loader) {
@@ -194,8 +146,16 @@ async function saveHistory() {
 }
 
 function dailyRows(date) {
-  const order = { ziraat: 0, vakifbank: 1 };
-  return Object.values(history.days[date] || {}).sort((a, b) => order[a.source] - order[b.source] || a.name.localeCompare(b.name, 'tr'));
+  return Object.values(history.days[date] || {})
+    .filter((row) => row.source === 'ziraat')
+    .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+}
+
+function availableHistoryDates() {
+  return Object.entries(history.days)
+    .filter(([, rows]) => Object.values(rows).some((row) => row.source === 'ziraat'))
+    .map(([date]) => date)
+    .sort().reverse();
 }
 
 async function refreshAll() {
@@ -204,7 +164,7 @@ async function refreshAll() {
     await loadHistory();
     state.checkedAt = new Date().toISOString();
     state.asOfDate = istanbulDate();
-    await Promise.all([refreshSource('ziraat', fetchZiraat), refreshSource('vakifbank', fetchVakifbank)]);
+    await refreshSource('ziraat', fetchZiraat);
     state.checkedAt = new Date().toISOString();
     state.asOfDate = istanbulDate();
     updateDailyHistory();
@@ -212,6 +172,13 @@ async function refreshAll() {
     return state;
   })();
   try { return await refreshPromise; } finally { refreshPromise = null; }
+}
+
+async function refreshIfStale() {
+  if (refreshPromise) return refreshPromise;
+  const lastCheck = state.checkedAt ? Date.parse(state.checkedAt) : 0;
+  if (Number.isFinite(lastCheck) && Date.now() - lastCheck < SOURCE_INTERVAL_MS) return state;
+  return refreshAll();
 }
 
 function sendJson(response, status, body) {
@@ -225,11 +192,11 @@ const server = createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
   const pathname = url.pathname;
   if (pathname === '/api/prices' && request.method === 'GET') {
-    if (refreshPromise) await refreshPromise;
+    await refreshIfStale();
     sendJson(response, 200, {
       ...state,
       daily: dailyRows(istanbulDate()),
-      availableDates: Object.keys(history.days).sort().reverse(),
+      availableDates: availableHistoryDates(),
     });
     return;
   }
@@ -243,19 +210,27 @@ const server = createServer(async (request, response) => {
     return;
   }
   if (pathname === '/api/refresh' && request.method === 'POST') {
-    if (Date.now() - lastManualRefreshAt > 30_000) {
-      lastManualRefreshAt = Date.now();
-      await refreshAll();
-    }
+    await refreshIfStale();
     sendJson(response, 200, {
       ...state,
       daily: dailyRows(istanbulDate()),
-      availableDates: Object.keys(history.days).sort().reverse(),
+      availableDates: availableHistoryDates(),
     });
     return;
   }
   if (pathname === '/health') {
     sendJson(response, 200, { ok: true });
+    return;
+  }
+  if (pathname === '/assets/ziraat-logo.svg' && request.method === 'GET') {
+    try {
+      const logo = await readFile(resolve(root, 'assets', 'ziraat-logo.svg'));
+      response.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+      response.end(logo);
+    } catch {
+      response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end('Logo not found.');
+    }
     return;
   }
   if (request.method !== 'GET' || (pathname !== '/' && pathname !== '/index.html')) {

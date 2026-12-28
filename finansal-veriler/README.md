@@ -1,6 +1,6 @@
-# Para — Banka Kıymetli Maden Fiyatları
+# Para — Ziraat Bankası Kıymetli Maden Fiyatları
 
-Ziraat Bankası ve VakıfBank’ın yayımladığı kıymetli maden alış/satış fiyatlarını gösterir. Sunucu kaynakları dakikada bir yeniler ve yalnızca bu iki bankadan alınan günlük fiyat istatistiklerini yerel olarak saklar.
+Ziraat Bankası’nın yayımladığı kıymetli maden alış/satış fiyatlarını gösterir. Sunucu fiyatları açılışta ve 10 dakikada bir yeniler; ziyaret sırasında son kontrol 10 dakikadan eskiyse de yenileme yapar. Günlük fiyat istatistikleri yerel olarak saklanır.
 
 ## Yerelde çalıştırma
 
@@ -21,6 +21,5 @@ Sunucu başarılı fiyat yanıtlarını `data/daily-stats.json` dosyasına yazar
 ## Kaynaklar
 
 - Ziraat Bankası: https://www.ziraatbank.com.tr/tr/fiyatlar-ve-oranlar
-- VakıfBank: https://www.vakifbank.com.tr/tr/gunluk-finans
 
 Canlı fiyatlar için Node.js web servisini çalıştırın; yalnızca statik dosya sunan barındırma yeterli değildir.

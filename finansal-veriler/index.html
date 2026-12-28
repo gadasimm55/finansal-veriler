@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#15392e">
-  <meta name="description" content="Ziraat Bankası ve VakıfBank kıymetli maden fiyatları ile günlük açılış ve kapanış istatistikleri.">
-  <title>Para | Banka Altın ve Gümüş Fiyatları</title>
+  <meta name="theme-color" content="#b51c1c">
+  <meta name="description" content="Ziraat Bankası kıymetli maden alış/satış fiyatları ve günlük fiyat istatistikleri.">
+  <title>Para | Ziraat Bankası Altın ve Gümüş Fiyatları</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #19352c;
-      --muted: #77877f;
-      --line: #e4ebe6;
-      --paper: #f3f7f4;
+      --ink: #292323;
+      --muted: #817777;
+      --line: #eee1df;
+      --paper: #faf7f6;
       --card: #fff;
-      --forest: #15392e;
+      --brand: #e2251d;
+      --brand-dark: #a9141d;
+      --brand-soft: #fff0ee;
       --green: #16805a;
       --green-soft: #e7f5ee;
       --red: #bd655d;
@@ -31,27 +33,27 @@
     .shell { min-height: 100vh; }
     .topbar { height: 76px; padding: 0 max(28px, calc((100vw - 1300px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 20px; background: rgba(255,255,255,.9); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(14px); }
     .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
-    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; background: var(--forest); color: #d2f4df; font-size: 19px; font-weight: 800; letter-spacing: -1px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; background: var(--brand); color: #fff; font-size: 19px; font-weight: 800; letter-spacing: -1px; }
     .brand-name { font-size: 18px; font-weight: 760; letter-spacing: -.7px; }
     .brand-sub { color: var(--muted); font-size: 10px; margin-top: 2px; }
     .top-right { display: flex; align-items: center; gap: 14px; }
-    .source-chip { color: #52665b; font-size: 11px; font-weight: 650; white-space: nowrap; }
-    .source-chip i { display: inline-block; width: 7px; height: 7px; background: #27a16c; border-radius: 50%; margin: 0 7px 1px 0; box-shadow: 0 0 0 3px #e4f5eb; }
-    .button { min-height: 39px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid #d8e4dc; border-radius: 10px; background: #fff; color: #355246; font-size: 11px; font-weight: 700; cursor: pointer; transition: .18s ease; }
-    .button:hover { border-color: #abcdb9; background: #f8fcf9; transform: translateY(-1px); }
+    .source-chip { color: #695858; font-size: 11px; font-weight: 650; white-space: nowrap; }
+    .source-chip i { display: inline-block; width: 7px; height: 7px; background: var(--brand); border-radius: 50%; margin: 0 7px 1px 0; box-shadow: 0 0 0 3px var(--brand-soft); }
+    .button { min-height: 39px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid #ead2d0; border-radius: 10px; background: #fff; color: #8f1b1a; font-size: 11px; font-weight: 700; cursor: pointer; transition: .18s ease; }
+    .button:hover { border-color: #d99a96; background: #fff8f7; transform: translateY(-1px); }
     .button:disabled { opacity: .65; cursor: wait; transform: none; }
     .button svg { width: 15px; height: 15px; }
     .main { width: min(1300px, 100%); margin: 0 auto; padding: 36px 28px 52px; }
-    .hero { min-height: 190px; display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 30px 34px; border-radius: 20px; color: white; background: radial-gradient(circle at 82% 8%, rgba(112, 175, 128, .22), transparent 29%), linear-gradient(118deg, #16392f 0%, #214c3d 100%); box-shadow: 0 18px 38px rgba(19, 56, 43, .12); overflow: hidden; position: relative; }
-    .hero::after { content: ""; position: absolute; width: 230px; height: 230px; right: 9%; top: 28px; border: 1px solid rgba(220,245,228,.09); border-radius: 50%; box-shadow: 0 0 0 28px rgba(220,245,228,.025), 0 0 0 58px rgba(220,245,228,.018); pointer-events: none; }
+    .hero { min-height: 190px; display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 30px 34px; border-radius: 20px; color: white; background: radial-gradient(circle at 82% 8%, rgba(255, 195, 190, .2), transparent 29%), linear-gradient(118deg, #971719 0%, #d9221c 100%); box-shadow: 0 18px 38px rgba(128, 25, 23, .14); overflow: hidden; position: relative; }
+    .hero::after { content: ""; position: absolute; width: 230px; height: 230px; right: 9%; top: 28px; border: 1px solid rgba(255,240,238,.12); border-radius: 50%; box-shadow: 0 0 0 28px rgba(255,240,238,.035), 0 0 0 58px rgba(255,240,238,.02); pointer-events: none; }
     .hero-copy, .hero-side { position: relative; z-index: 1; }
-    .eyebrow { color: #b9ddc7; text-transform: uppercase; letter-spacing: 1.8px; font-size: 9px; font-weight: 800; margin-bottom: 10px; }
+    .eyebrow { color: #ffd4d0; text-transform: uppercase; letter-spacing: 1.8px; font-size: 9px; font-weight: 800; margin-bottom: 10px; }
     h1 { margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -1.3px; line-height: 1.15; font-weight: 720; }
-    .hero p { margin: 10px 0 0; color: #c2d9ca; font-size: 12px; line-height: 1.6; }
+    .hero p { margin: 10px 0 0; color: #f5d4d2; font-size: 12px; line-height: 1.6; }
     .hero-side { min-width: 190px; padding-left: 26px; border-left: 1px solid rgba(255,255,255,.18); }
-    .hero-side-label { color: #b8d5c1; font-size: 10px; }
+    .hero-side-label { color: #f4cac8; font-size: 10px; }
     .hero-side-value { margin-top: 6px; color: #fff; font-size: 15px; font-weight: 700; }
-    .hero-side-foot { margin-top: 7px; color: #9fc4ac; font-size: 10px; }
+    .hero-side-foot { margin-top: 7px; color: #e9b4b1; font-size: 10px; }
     .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 13px; margin: 17px 0 22px; }
     .summary-card { min-height: 94px; padding: 17px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
     .summary-label { color: #839189; font-size: 10px; font-weight: 650; }
@@ -60,19 +62,17 @@
     .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 28px 2px 13px; }
     .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.4px; }
     .section-heading p { color: var(--muted); margin: 5px 0 0; font-size: 10px; }
-    .quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px; }
+    .quote-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 15px; }
     .panel { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); }
     .quote-panel { padding: 19px 19px 13px; }
     .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
     .bank-title-wrap { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .bank-mark { width: 36px; height: 36px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; color: #fff; background: #1d7956; font-size: 13px; font-weight: 800; }
-    .bank-mark.vakif { color: #fff; background: #9a763c; }
-    .bank-title { font-size: 13px; font-weight: 760; }
+    .bank-logo { display: block; width: 142px; max-width: 42vw; height: auto; flex: 0 0 auto; }
     .bank-subtitle { margin-top: 4px; color: #929e97; font-size: 9px; }
     .status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; color: #61746a; background: #f1f5f2; border-radius: 20px; font-size: 9px; font-weight: 700; white-space: nowrap; }
     .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #a8b5ad; }
-    .status.live { color: #18734f; background: var(--green-soft); }
-    .status.live::before { background: #1a9a63; box-shadow: 0 0 0 3px rgba(26,154,99,.1); }
+    .status.live { color: #9e201d; background: var(--brand-soft); }
+    .status.live::before { background: var(--brand); box-shadow: 0 0 0 3px rgba(226,37,29,.1); }
     .status.stale { color: #986b34; background: #fff5e5; }
     .status.stale::before { background: #d39842; }
     .table-wrap { width: 100%; overflow-x: auto; }
@@ -81,7 +81,7 @@
     td { padding: 11px 9px; border-bottom: 1px solid #f0f3f1; color: #536259; font-size: 10px; vertical-align: middle; }
     tbody tr:last-child td { border-bottom: 0; }
     td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    td.price-buy { color: #187a55; font-weight: 720; }
+    td.price-buy { color: var(--brand-dark); font-weight: 720; }
     td.price-sell { color: #4a5b51; font-weight: 720; }
     .product-name { color: #35483e; font-size: 10px; font-weight: 680; }
     .product-meta { margin-top: 4px; color: #9aa59e; font-size: 8px; }
@@ -92,7 +92,7 @@
     .history-head p { color: var(--muted); margin: 5px 0 0; font-size: 10px; }
     .date-control { display: flex; align-items: center; gap: 8px; color: #839189; font-size: 9px; font-weight: 700; white-space: nowrap; }
     .date-select { min-height: 35px; padding: 0 10px; border: 1px solid #dce6df; border-radius: 9px; background: #fff; color: #41584a; outline: none; font-size: 10px; }
-    .date-select:focus { border-color: #79b393; box-shadow: 0 0 0 3px rgba(56, 148, 99, .1); }
+    .date-select:focus { border-color: #d99692; box-shadow: 0 0 0 3px rgba(226, 37, 29, .1); }
     .history-table { min-width: 940px; }
     .history-table th { padding-top: 10px; }
     .history-table td { padding-top: 12px; padding-bottom: 12px; }
@@ -109,7 +109,7 @@
     .notice svg { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 1px; color: #7c9b86; }
     .sources { display: flex; flex-wrap: wrap; gap: 15px; margin: 18px 2px 0; }
     .sources a { display: inline-flex; align-items: center; gap: 6px; color: #648171; text-decoration: none; font-size: 9px; font-weight: 650; }
-    .sources a:hover { color: var(--green); text-decoration: underline; }
+    .sources a:hover { color: var(--brand-dark); text-decoration: underline; }
     .sources svg { width: 12px; height: 12px; }
     .toast { position: fixed; left: 50%; bottom: 24px; z-index: 10; transform: translate(-50%, 12px); padding: 10px 14px; border: 1px solid #d5e8dc; border-radius: 10px; background: #fff; color: #365d47; box-shadow: var(--shadow); font-size: 10px; opacity: 0; pointer-events: none; transition: .2s ease; }
     .toast.visible { transform: translate(-50%, 0); opacity: 1; }
@@ -154,7 +154,7 @@
         <span><span class="brand-name">Para</span><span class="brand-sub">Banka maden fiyatları</span></span>
       </a>
       <div class="top-right">
-        <span class="source-chip"><i></i>Ziraat Bankası · VakıfBank</span>
+        <span class="source-chip"><i></i>Ziraat Bankası</span>
         <button class="button" id="refreshButton" type="button" aria-label="Banka fiyatlarını şimdi yenile">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4.6 9A7.5 7.5 0 0 1 18 6.5L20 12M4 17v-5h5m10.4 3A7.5 7.5 0 0 1 6 17.5L4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Fiyatları yenile</span>
@@ -167,36 +167,28 @@
         <div class="hero-copy">
           <div class="eyebrow">Resmî banka kaynakları</div>
           <h1 id="pageTitle">Kıymetli maden fiyatları</h1>
-          <p>Ziraat Bankası ve VakıfBank’tan alınan güncel alış ve satış kurları, tek ekranda.</p>
+          <p>Ziraat Bankası’ndan alınan güncel kıymetli maden alış ve satış kurları.</p>
         </div>
         <div class="hero-side">
           <div class="hero-side-label">Piyasa verisinin tarihi</div>
           <div class="hero-side-value" id="marketDate">Veri bekleniyor</div>
-          <div class="hero-side-foot" id="marketCheck">Kaynaklar kontrol ediliyor</div>
+          <div class="hero-side-foot" id="marketCheck">Ziraat verisi kontrol ediliyor</div>
         </div>
       </section>
 
       <section class="summary-grid" id="summary" aria-label="Günlük özet"></section>
 
       <div class="section-heading">
-        <div><h2>Banka fiyatları</h2><p>Alış ve satış kurları bankaların yayımladığı verilerden alınır.</p></div>
+        <div><h2>Ziraat Bankası fiyatları</h2><p>Alış ve satış kurları Ziraat Bankası’nın yayımladığı verilerden alınır.</p></div>
       </div>
       <section class="quote-grid" aria-label="Banka fiyat tabloları">
         <article class="panel quote-panel">
           <div class="panel-head">
-            <div class="bank-title-wrap"><div class="bank-mark" aria-hidden="true">Z</div><div><div class="bank-title">Ziraat Bankası</div><div class="bank-subtitle">İnternet kuru · kıymetli madenler</div></div></div>
+            <div class="bank-title-wrap"><img class="bank-logo" src="/assets/ziraat-logo.svg" alt="Ziraat Bankası"><div class="bank-subtitle">İnternet kuru · kıymetli madenler</div></div>
             <span class="status" id="ziraatStatus">Veri bekleniyor</span>
           </div>
           <div class="table-wrap"><table><thead><tr><th>Ürün</th><th class="number">Alış (₺)</th><th class="number">Satış (₺)</th></tr></thead><tbody id="ziraatRows"></tbody></table></div>
           <div class="panel-foot" id="ziraatUpdated">Henüz fiyat alınmadı.</div>
-        </article>
-        <article class="panel quote-panel">
-          <div class="panel-head">
-            <div class="bank-title-wrap"><div class="bank-mark vakif" aria-hidden="true">V</div><div><div class="bank-title">VakıfBank</div><div class="bank-subtitle">Günlük finans · kıymetli madenler</div></div></div>
-            <span class="status" id="vakifStatus">Veri bekleniyor</span>
-          </div>
-          <div class="table-wrap"><table><thead><tr><th>Ürün</th><th class="number">Alış (₺)</th><th class="number">Satış (₺)</th></tr></thead><tbody id="vakifRows"></tbody></table></div>
-          <div class="panel-foot" id="vakifUpdated">Henüz fiyat alınmadı.</div>
         </article>
       </section>
 
@@ -214,13 +206,12 @@
         <div class="empty" id="historyEmpty" hidden><strong>Bu tarih için henüz kayıt yok</strong>Günlük istatistikler, sunucu çalışırken bankalardan alınan ilk fiyatla oluşmaya başlar.</div>
         <div class="notice">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Açılış, seçilen günde alınan ilk başarılı kayıttır. “Son” değeri gün içindeki son başarılı kaydı gösterir; resmî banka kapanış saati anlamına gelmez. İstatistikler uygulama çalışmaya başladıktan sonra birikir.</span>
+          <span>Açılış, seçilen günde alınan ilk başarılı Ziraat Bankası kaydıdır. “Son” değeri gün içindeki son başarılı kaydı gösterir; resmî banka kapanış saati anlamına gelmez. İstatistikler uygulama çalışmaya başladıktan sonra birikir.</span>
         </div>
       </section>
 
       <nav class="sources" aria-label="Resmî kaynak sayfaları">
         <a href="https://www.ziraatbank.com.tr/tr/fiyatlar-ve-oranlar" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Ziraat Bankası resmî kaynağı</a>
-        <a href="https://www.vakifbank.com.tr/tr/gunluk-finans" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>VakıfBank resmî kaynağı</a>
       </nav>
     </main>
   </div>
@@ -265,32 +256,33 @@
       toastTimer = setTimeout(() => toast.classList.remove('visible'), 2400);
     };
 
-    function renderQuotes(source, key) {
-      const rowsTarget = document.getElementById(`${key}Rows`);
-      const status = document.getElementById(`${key}Status`);
-      const updated = document.getElementById(`${key}Updated`);
+    function renderQuotes(source) {
+      const rowsTarget = document.getElementById('ziraatRows');
+      const status = document.getElementById('ziraatStatus');
+      const updated = document.getElementById('ziraatUpdated');
       const rows = Array.isArray(source?.rows) ? source.rows : [];
       rowsTarget.innerHTML = rows.length ? rows.map(row => {
-        const label = key === 'ziraat' ? (row.purity || row.code) : row.name;
-        const secondary = key === 'ziraat' ? row.code : row.purity;
+        const label = row.purity || row.code || 'Kıymetli maden';
+        const secondary = row.code;
         return `<tr><td><div class="product-name">${escapeHtml(label || 'Kıymetli maden')}</div><div class="product-meta">${escapeHtml(secondary || '')}</div></td><td class="number price-buy">${price(row.buy)}</td><td class="number price-sell">${price(row.sell)}</td></tr>`;
       }).join('') : '<tr><td colspan="3"><div class="empty"><strong>Fiyat bekleniyor</strong>Bankadan başarılı yanıt gelince burada görünecek.</div></td></tr>';
       const fresh = Boolean(source?.ok && !source?.stale);
-      status.textContent = fresh ? 'Canlı veri' : source?.lastUpdated ? 'Son başarılı kayıt' : 'Veri bekleniyor';
-      status.className = `status${fresh ? ' live' : source?.lastUpdated ? ' stale' : ''}`;
-      updated.textContent = source?.lastUpdated ? `${fresh ? 'Güncellendi' : 'Son başarılı veri'} · ${formatMoment(source.lastUpdated)}` : 'Henüz fiyat alınmadı.';
+      status.textContent = fresh ? 'Canlı veri' : source?.lastUpdated ? 'Son başarılı kayıt' : source?.error ? 'Bağlantı hatası' : 'Veri bekleniyor';
+      status.className = `status${fresh ? ' live' : source?.lastUpdated || source?.error ? ' stale' : ''}`;
+      const lastUpdate = source?.lastUpdated ? `${fresh ? 'Güncellendi' : 'Son başarılı veri'} · ${formatMoment(source.lastUpdated)}` : 'Henüz fiyat alınmadı.';
+      updated.textContent = source?.error ? `${lastUpdate} · ${source.error}` : lastUpdate;
     }
 
     function renderSummary(result) {
-      const sources = [result.sources?.ziraat, result.sources?.vakifbank];
+      const sources = [result.sources?.ziraat];
       const active = sources.filter(source => source?.ok && !source?.stale).length;
       const productCount = sources.reduce((sum, source) => sum + (source?.rows?.length || 0), 0);
       const observations = (result.daily || []).reduce((sum, row) => sum + Number(row.samples || 0), 0);
       const cards = [
-        ['Aktif banka kaynağı', `${active} / 2`, 'Ziraat Bankası ve VakıfBank'],
+        ['Aktif banka kaynağı', `${active} / 1`, 'Ziraat Bankası'],
         ['Güncel ürün', String(productCount), 'Alış ve satış fiyatı bulunan'],
         ['Bugünkü fiyat kaydı', observations.toLocaleString('tr-TR'), 'İstatistiklere eklenen örnek'],
-        ['Son kontrol', result.checkedAt ? new Intl.DateTimeFormat('tr-TR', {timeZone:'Europe/Istanbul', hour:'2-digit', minute:'2-digit'}).format(new Date(result.checkedAt)) : '—', 'Kaynakların son sorgulanma saati'],
+        ['Son kontrol', result.checkedAt ? formatMoment(result.checkedAt) : '—', 'Kaynakların son sorgulanma tarihi ve saati'],
       ];
       document.getElementById('summary').innerHTML = cards.map(([label, value, foot]) => `<article class="summary-card"><div class="summary-label">${label}</div><div class="summary-value">${value}</div><div class="summary-foot">${foot}</div></article>`).join('');
     }
@@ -305,7 +297,7 @@
         const buyChange = row.closing.buy - row.opening.buy;
         const sellChange = row.closing.sell - row.opening.sell;
         const changeMarkup = (difference, percentage) => `<span class="change ${difference > 0 ? 'up' : difference < 0 ? 'down' : 'flat'}">${signedPrice(difference)}<br>${percentage > 0 ? '+' : ''}${percentage.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2})}%</span>`;
-        const bank = row.source === 'ziraat' ? 'Ziraat' : 'VakıfBank';
+        const bank = 'Ziraat';
         return `<tr><td class="bank-cell">${bank}</td><td><div class="product-name">${escapeHtml(row.name)}</div><div class="product-meta">${escapeHtml(row.purity || row.code || '')}</div></td><td class="number">${price(row.opening.buy)}</td><td class="number">${price(row.closing.buy)}</td><td class="number">${changeMarkup(buyChange, pct(row.opening.buy, row.closing.buy))}</td><td class="number">${price(row.opening.sell)}</td><td class="number">${price(row.closing.sell)}</td><td class="number">${changeMarkup(sellChange, pct(row.opening.sell, row.closing.sell))}</td><td class="number range">${price(row.buyLow)} – ${price(row.buyHigh)}</td><td class="number range">${price(row.sellLow)} – ${price(row.sellHigh)}</td><td class="samples">${Number(row.samples || 0).toLocaleString('tr-TR')}</td></tr>`;
       }).join('');
     }
@@ -337,23 +329,22 @@
     async function loadPrices(manual = false) {
       const button = document.getElementById('refreshButton');
       const label = button.querySelector('span');
+      const previousCheck = currentResult?.checkedAt;
       if (manual) { button.disabled = true; label.textContent = 'Güncelleniyor…'; }
       try {
         const response = await fetch(manual ? '/api/refresh' : '/api/prices', {method:manual ? 'POST' : 'GET', cache:'no-store', headers:{Accept:'application/json'}});
-        if (!response.ok) throw new Error('Banka fiyatlarına erişilemedi.');
+        if (!response.ok) throw new Error('Ziraat fiyatlarına erişilemedi.');
         currentResult = await response.json();
-        renderQuotes(currentResult.sources?.ziraat, 'ziraat');
-        renderQuotes(currentResult.sources?.vakifbank, 'vakifbank');
+        renderQuotes(currentResult.sources?.ziraat);
         renderSummary(currentResult);
         document.getElementById('marketDate').textContent = formatDay(currentResult.asOfDate);
-        document.getElementById('marketCheck').textContent = currentResult.checkedAt ? `Son kaynak kontrolü · ${formatMoment(currentResult.checkedAt)}` : 'İlk fiyat kontrolü yapılıyor';
+        document.getElementById('marketCheck').textContent = currentResult.checkedAt ? `Son veri kontrolü · ${formatMoment(currentResult.checkedAt)}` : 'İlk fiyat kontrolü yapılıyor';
         updateDateChoices(currentResult);
-        if (manual) showToast('Banka fiyatları yenilendi.');
+        if (manual) showToast(currentResult.checkedAt !== previousCheck ? 'Ziraat fiyatları güncellendi.' : 'Veriler güncel; yenileme aralığı dolmadı.');
       } catch {
         document.getElementById('marketCheck').textContent = 'Canlı fiyat sunucusuna bağlanılamadı';
         if (!currentResult) {
-          renderQuotes(null, 'ziraat');
-          renderQuotes(null, 'vakifbank');
+          renderQuotes(null);
           renderSummary({sources:{},daily:[]});
           renderHistory([]);
         }
@@ -366,7 +357,7 @@
     document.getElementById('refreshButton').addEventListener('click', () => void loadPrices(true));
     document.getElementById('historyDate').addEventListener('change', event => void loadHistory(event.target.value));
     void loadPrices();
-    setInterval(() => void loadPrices(), 60_000);
+    setInterval(() => void loadPrices(), 10 * 60_000);
   })();
   </script>
 </body>
